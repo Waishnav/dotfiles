@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+outloud="${HOME}/.local/bin/outloud"
+
+# The Waybar pill stays visible while the daemon is down, so let the same click
+# recover it instead of failing with "daemon is not running".
+if ! timeout 0.15s "$outloud" status >/dev/null 2>&1; then
+  exec systemctl --user start outloud.service
+fi
+
+exec "$outloud" toggle

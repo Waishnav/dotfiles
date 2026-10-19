@@ -263,7 +263,7 @@
     "size": 18,
     "interval": 0.2,
     "tooltip": true,
-    "on-click": "$HOME/.local/bin/outloud toggle"
+    "on-click": "$HOME/.local/bin/outloud-click"
   },
   "tray": {
     "icon-size": 16,
