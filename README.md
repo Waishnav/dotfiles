@@ -51,6 +51,38 @@ Or install specific modules:
 ./install.sh hypr waybar scripts
 ```
 
+## Hyprland configuration
+
+Hyprland 0.56+ loads `~/.config/hypr/hyprland.lua`. Personal settings live in
+`bindings.lua`, `input.lua`, `monitors.lua`, `looknfeel.lua`, and `autostart.lua`.
+The `defaults/` modules contain our Lua versions of the Omarchy defaults; changes
+to upstream `.conf` files do not automatically change this configuration. These
+modules were adapted from Omarchy `a7995efa`; its license is in
+`LICENSES/Omarchy.txt`.
+
+Only SwayNC starts for notifications. The native gap toggle, monitor scripts, and
+screensaver use Lua APIs instead of the legacy `hyprctl keyword` interface.
+
+Theme switching still follows Omarchy's `current/theme/colors.toml` palette,
+including Kanagawa's foreground border color. Custom themes can supply a native
+`hyprland.lua` in their theme directory; legacy theme `.conf` overrides are not
+loaded. Personal settings still take precedence.
+
+Before applying changes:
+
+```bash
+Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
+```
+
+The first switch from `.conf` to Lua requires logging out and back in. Do not use
+`hyprctl reload full-reset` on 0.56.2: switching config managers can crash that
+build. Subsequent Lua edits use an ordinary `hyprctl reload`.
+
+The old `.conf` files remain as a rollback snapshot, not an active source of Lua
+settings. To roll back, move `hyprland.lua` outside `~/.config/hypr/`, then log out
+and back in. Omarchy's old configuration editor menu entries still open those
+legacy files; edit the `.lua` files directly instead.
+
 ## Workspace Layout
 
 | Key | Laptop (eDP-1) | External (HDMI-A-1) |

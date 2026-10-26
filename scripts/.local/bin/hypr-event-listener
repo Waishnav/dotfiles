@@ -22,6 +22,19 @@ RECOVERY_COOLDOWN="${RECOVERY_COOLDOWN:-20}"
 LAPTOP_WORKSPACES=(1 2 3 4 5 6)
 EXTERNAL_WORKSPACES=(11 12 13 14 15 16)
 
+set_workspace_persistence() {
+    local ws=$1 persistent=$2
+    if hyprctl status | grep -q 'configProvider: lua'; then
+        # JSON strings are valid Lua strings for these monitor names and also
+        # keep a configured monitor name from being interpreted as Lua code.
+        local monitor
+        monitor=$(jq -Rn --arg monitor "$EXTERNAL_MONITOR" '$monitor')
+        hyprctl eval "hl.workspace_rule({workspace='$ws', monitor=$monitor, persistent=$persistent})"
+    else
+        hyprctl keyword workspace "$ws,monitor:$EXTERNAL_MONITOR,persistent:$persistent"
+    fi
+}
+
 # present: HDMI is active
 # dormant: HDMI disappeared while every known output was DPMS-off
 # wake-grace: the laptop woke and HDMI is allowed time to train
@@ -144,7 +157,7 @@ migrate_windows_to_laptop() {
     done
 
     for ws in "${EXTERNAL_WORKSPACES[@]}"; do
-        if ! hyprctl keyword workspace "$ws,persistent:false" >/dev/null 2>&1; then
+        if ! set_workspace_persistence "$ws" false >/dev/null 2>&1; then
             log "Failed to disable persistence for WS $ws"
             failed=1
         fi
@@ -158,8 +171,7 @@ enable_external_workspaces() {
     local ws
 
     for ws in "${EXTERNAL_WORKSPACES[@]}"; do
-        if ! hyprctl keyword workspace \
-            "$ws,monitor:$EXTERNAL_MONITOR,persistent:true" >/dev/null 2>&1; then
+        if ! set_workspace_persistence "$ws" true >/dev/null 2>&1; then
             log "Failed to restore persistence for WS $ws"
             failed=1
         fi
