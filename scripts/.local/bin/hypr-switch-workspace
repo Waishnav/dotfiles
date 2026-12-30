@@ -33,21 +33,21 @@ if [[ -n "$has_external" ]]; then
     # Otherwise `workspace` always steals focus to its bound monitor and
     # movecursor (no_warps + 0-delta) won't trigger follow_mouse.
     if [[ "$cursor_monitor" == "eDP-1" ]]; then
-        hyprctl dispatch workspace "$EXTERNAL_WS"
-        hyprctl dispatch workspace "$WS"
+        hyprctl dispatch "hl.dsp.focus({ workspace = $EXTERNAL_WS })"
+        hyprctl dispatch "hl.dsp.focus({ workspace = $WS })"
     else
-        hyprctl dispatch workspace "$WS"
-        hyprctl dispatch workspace "$EXTERNAL_WS"
+        hyprctl dispatch "hl.dsp.focus({ workspace = $WS })"
+        hyprctl dispatch "hl.dsp.focus({ workspace = $EXTERNAL_WS })"
     fi
 else
     # Laptop only: just switch the workspace
-    hyprctl dispatch workspace "$WS"
+    hyprctl dispatch "hl.dsp.focus({ workspace = $WS })"
 fi
 
 # Restore cursor position (keeps no_warps illusion) and explicitly
 # restore focus to the hovered monitor. This is the actual fix:
 # without it focus always ended on HDMI-A-1 (last dispatch).
-hyprctl dispatch movecursor "$cursor_x" "$cursor_y"
+hyprctl dispatch "hl.dsp.cursor.move({ x = $cursor_x, y = $cursor_y })"
 if [[ -n "$has_external" && -n "$cursor_monitor" ]]; then
-    hyprctl dispatch focusmonitor "$cursor_monitor"
+    hyprctl dispatch "hl.dsp.focus({ monitor = '$cursor_monitor' })"
 fi

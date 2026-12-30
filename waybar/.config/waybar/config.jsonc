@@ -32,7 +32,7 @@
   },
   "group/workspaces-pill": {
     "orientation": "inherit",
-    "modules": ["hyprland/workspaces"]
+    "modules": ["custom/ws1", "custom/ws2", "custom/ws3", "custom/ws4", "custom/ws5", "custom/ws6"]
   },
   "group/outloud-pill": {
     "orientation": "inherit",
@@ -77,31 +77,43 @@
 
   // ── Module configs ───────────────────────────────────
 
-  "hyprland/workspaces": {
-    "on-click": "activate",
-    "format": "{icon}",
-    "show-special": false,
-    "all-outputs": false,
-    "format-icons": {
-      "default": "",
-      "1": "1",
-      "2": "2",
-      "3": "3",
-      "4": "4",
-      "5": "5",
-      "6": "6",
-      "11": "1",
-      "12": "2",
-      "13": "3",
-      "14": "4",
-      "15": "5",
-      "16": "6",
-      "visible": "󱓻"
-    },
-    "persistent-workspaces": {
-      "eDP-1": [1, 2, 3, 4, 5, 6],
-      "HDMI-A-1": [11, 12, 13, 14, 15, 16]
-    }
+  // Waybar's hyprland/workspaces clicks switch only one monitor of a pair, so the
+  // buttons are custom modules (see waybar-workspaces).
+  "custom/ws1": {
+    "exec": "~/.local/bin/waybar-workspaces 1",
+    "return-type": "json",
+    "on-click": "~/.local/bin/hypr-switch-workspace 1",
+    "tooltip": false
+  },
+  "custom/ws2": {
+    "exec": "~/.local/bin/waybar-workspaces 2",
+    "return-type": "json",
+    "on-click": "~/.local/bin/hypr-switch-workspace 2",
+    "tooltip": false
+  },
+  "custom/ws3": {
+    "exec": "~/.local/bin/waybar-workspaces 3",
+    "return-type": "json",
+    "on-click": "~/.local/bin/hypr-switch-workspace 3",
+    "tooltip": false
+  },
+  "custom/ws4": {
+    "exec": "~/.local/bin/waybar-workspaces 4",
+    "return-type": "json",
+    "on-click": "~/.local/bin/hypr-switch-workspace 4",
+    "tooltip": false
+  },
+  "custom/ws5": {
+    "exec": "~/.local/bin/waybar-workspaces 5",
+    "return-type": "json",
+    "on-click": "~/.local/bin/hypr-switch-workspace 5",
+    "tooltip": false
+  },
+  "custom/ws6": {
+    "exec": "~/.local/bin/waybar-workspaces 6",
+    "return-type": "json",
+    "on-click": "~/.local/bin/hypr-switch-workspace 6",
+    "tooltip": false
   },
   "custom/omarchy": {
     "format": "<span font='omarchy'></span>",

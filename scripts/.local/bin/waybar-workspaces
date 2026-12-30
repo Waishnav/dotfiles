@@ -1,0 +1,55 @@
+#!/bin/bash
+# Waybar workspace button for the synchronized pair model (laptop N / external N+10).
+#
+# Replaces Waybar's hyprland/workspaces module, whose clicks switch only one
+# monitor. Clicks go through hypr-switch-workspace instead, like Super+N.
+#
+#   waybar-workspaces N   stream Waybar JSON for slot N (1-6), one line per change
+
+n=${1:-}
+[[ $n =~ ^[1-6]$ ]] || { echo "usage: $0 <slot 1-6>" >&2; exit 2; }
+
+# Waybar can exit without stopping its children, so tie this script to Waybar
+# and socat to this script.
+if [[ -z ${WAYBAR_WORKSPACES_BOUND:-} ]]; then
+    WAYBAR_WORKSPACES_BOUND=1 exec setpriv --pdeathsig TERM "$0" "$@"
+fi
+
+sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+active='' windows=0 last=''
+
+# Slots are synchronized, so the focused monitor's workspace decides the active one.
+read_active() {
+    active=$(hyprctl monitors -j | jq '.[] | select(.focused) | .activeWorkspace.id % 10')
+}
+
+read_windows() {
+    windows=$(hyprctl workspaces -j | jq --argjson n "$n" \
+        '[.[] | select(.id == $n or .id == $n + 10) | .windows] | add // 0')
+}
+
+render() {
+    local classes='"ws"' line
+    [[ $active == "$n" ]] && classes+=',"active"'
+    [[ $windows == 0 ]] && classes+=',"empty"'
+    line="{\"text\":\"$n\",\"class\":[$classes]}"
+    [[ $line == "$last" ]] || printf '%s\n' "$line"
+    last=$line
+}
+
+# Subscribe before reading the initial state so no change falls in between.
+exec {events}< <(exec setpriv --pdeathsig TERM socat -u "UNIX-CONNECT:$sock" -)
+read_active
+read_windows
+render
+
+while IFS= read -r -u "$events" event; do
+    case $event in
+        # The event names the workspace, so the highlight needs no query.
+        workspacev2\>\>*) id=${event#*>>}; active=$((${id%%,*} % 10)) ;;
+        focusedmonv2\>\>*) active=$((${event##*,} % 10)) ;;
+        openwindow\>\>* | closewindow\>\>* | movewindow\>\>* | moveworkspace\>\>*) read_windows ;;
+        *) continue ;;
+    esac
+    render
+done

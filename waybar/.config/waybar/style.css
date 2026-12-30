@@ -65,39 +65,31 @@ window#waybar {
   padding: 6px 2px;
 }
 
-#workspaces {
-  padding: 0;
-}
-
-#workspaces button {
+#workspaces-pill .ws {
   all: initial;
   color: @foreground;
   font-family: 'JetBrainsMono Nerd Font';
   font-size: 13px;
   padding: 4px 0;
   margin: 1px 0;
-  min-width: 24px;
+  min-width: 28px;
   min-height: 20px;
   border-radius: 8px;
-  transition: all 200ms ease;
+  transition: all 80ms ease-out;
 }
 
-#workspaces button.empty {
+#workspaces-pill .ws.empty {
   opacity: 0.3;
 }
 
-#workspaces button.visible {
-  color: @accent;
-}
-
-#workspaces button.active {
+#workspaces-pill .ws.active {
   color: #282828;
   background-color: @accent;
   font-weight: bold;
   border-radius: 8px;
 }
 
-#workspaces button:hover {
+#workspaces-pill .ws:hover {
   background-color: alpha(@foreground, 0.12);
 }
 
@@ -144,6 +136,19 @@ window#waybar {
 }
 
 /* ── Custom modules ──────────────────────────────────── */
+/* Waybar 0.16 packs custom labels at the left of a box instead of letting them
+   fill the pill. Span the pill's 28px inner width so their text stays centred:
+   42 bar - 8 margin - 2 border - 4 padding. */
+#custom-omarchy,
+#custom-expand-icon,
+#custom-notification,
+#custom-clipboard,
+#custom-update,
+#custom-voxtype,
+#custom-screenrecording-indicator {
+  min-width: 28px;
+}
+
 #custom-update {
   font-size: 14px;
   padding: 4px 0;
